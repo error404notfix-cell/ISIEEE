@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>SKH TOOLS · BIN · CC GEN · VALIDATOR</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/iconify-icon@2.0.0/dist/iconify-icon.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 20% 30%, #050505, #000000);
+            min-height: 100vh;
+            color: #eef5ff;
+            overflow-x: hidden;
+        }
+        .orb-1 { position: fixed; top: -15%; right: -10%; width: 45rem; height: 45rem; background: radial-gradient(circle, rgba(0,255,255,0.25), transparent 70%); border-radius: 50%; filter: blur(70px); pointer-events: none; z-index: 0; }
+        .orb-2 { position: fixed; bottom: -10%; left: -5%; width: 40rem; height: 40rem; background: radial-gradient(circle, rgba(255,0,255,0.2), transparent 70%); border-radius: 50%; filter: blur(80px); pointer-events: none; z-index: 0; }
+        .glass-card { background: rgba(10,10,15,0.55); backdrop-filter: blur(12px); border: 1px solid rgba(0,255,255,0.15); border-radius: 1.5rem; transition: all 0.2s; }
+        .glass-card:hover { border-color: rgba(0,255,255,0.35); }
+        .stat-card { transition: all 0.2s; cursor: pointer; }
+        .stat-card:hover { transform: translateY(-2px); box-shadow: 0 0 20px rgba(0,255,255,0.2); }
+        .btn-cyan { background: rgba(0,255,255,0.1); border: 1px solid #0ff; border-radius: 2rem; padding: 0.5rem 1.2rem; font-weight: 500; transition: 0.2s; cursor: pointer; }
+        .btn-cyan:hover { background: rgba(0,255,255,0.25); box-shadow: 0 0 12px rgba(0,255,255,0.4); }
+        input, textarea, select { background: #0a0a12; border: 1px solid #2c2c3a; border-radius: 1rem; padding: 0.7rem 1rem; color: white; font-size: 0.85rem; outline: none; transition: 0.15s; width: 100%; }
+        input:focus, textarea:focus { border-color: #0ff; box-shadow: 0 0 6px rgba(0,255,255,0.3); }
+        .badge { display: inline-flex; align-items: center; gap: 6px; padding: 0.2rem 0.8rem; border-radius: 2rem; font-size: 0.7rem; font-weight: 500; background: rgba(0,255,255,0.1); border: 1px solid rgba(0,255,255,0.3); }
+        .result-card { background: #030308; border-radius: 1.2rem; padding: 1rem; margin-top: 0.8rem; border-left: 3px solid #0ff; font-size: 0.8rem; font-family: monospace; }
+        .log-line { border-bottom: 1px solid #1e1e2a; padding: 0.4rem 0; font-size: 0.75rem; display: flex; gap: 10px; align-items: center; }
+        .checkbox-custom { width: 1.2rem; height: 1.2rem; accent-color: #0ff; }
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: #0a0a0f; }
+        ::-webkit-scrollbar-thumb { background: cyan; border-radius: 10px; }
+        .grid-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap: 1rem; }
+        .blink-green { animation: blink 0.8s infinite; }
+        @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.5;} }
+    </style>
+</head>
+<body>
+<div class="orb-1"></div>
+<div class="orb-2"></div>
+
+<div class="flex flex-col md:flex-row max-w-[1600px] mx-auto p-5 gap-6 relative z-10">
+    <!-- SIDEBAR -->
+    <aside class="glass-card w-full md:w-72 p-5 flex flex-col gap-6 h-fit md:sticky top-5">
+        <div class="text-2xl font-medium tracking-[0.2em] text-center border-b border-cyan-500/30 pb-4">SKH TOOLS</div>
+        <nav class="flex flex-col gap-2 text-sm font-medium">
+            <div id="navBin" class="flex items-center gap-3 px-3 py-2 rounded-xl bg-cyan-500/20 text-cyan-300 shadow-[0_0_6px_rgba(0,255,255,0.3)] cursor-pointer"><iconify-icon icon="solar:card-bold" width="20"></iconify-icon><span>BIN Checker</span></div>
+            <div id="navGen" class="flex items-center gap-3 px-3 py-2 rounded-xl text-gray-300 hover:text-white hover:bg-white/5 transition cursor-pointer"><iconify-icon icon="solar:magic-stick-3-bold" width="20"></iconify-icon><span>CC Generator</span></div>
+            <div id="navVal" class="flex items-center gap-3 px-3 py-2 rounded-xl text-gray-300 hover:text-white hover:bg-white/5 transition cursor-pointer"><iconify-icon icon="solar:shield-check-bold" width="20"></iconify-icon><span>CC Validator</span></div>
+            <div id="navLogs" class="flex items-center gap-3 px-3 py-2 rounded-xl text-gray-300 hover:text-white hover:bg-white/5 transition cursor-pointer"><iconify-icon icon="solar:document-bold" width="20"></iconify-icon><span>Logs</span></div>
+        </nav>
+        <div class="mt-auto pt-6 text-xs text-gray-500 border-t border-white/10">v3.0 · real-time tools</div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="flex-1 flex flex-col gap-6">
+        <!-- header stats -->
+        <div class="glass-card p-4 flex flex-wrap justify-between items-center gap-4">
+            <div class="flex items-center gap-2 text-sm"><span class="text-cyan-300">SKH Suite</span> <span>/</span> <span id="activeToolLabel">BIN Checker</span></div>
+            <div class="flex items-center gap-3"><iconify-icon icon="solar:bell-linear" width="22" class="text-gray-300"></iconify-icon><div class="w-8 h-8 rounded-full bg-gradient-to-br from-cyan-400 to-fuchsia-500 flex items-center justify-center text-black font-semibold text-sm">SK</div></div>
+        </div>
+
+        <!-- DYNAMIC CONTENT -->
+        <div id="toolPanel" class="glass-card p-5"></div>
+
+        <!-- live stats row -->
+        <div class="grid-stats" id="statsRow">
+            <div class="glass-card p-3 text-center"><div class="text-xs text-gray-400">BINs Checked</div><div class="text-xl font-bold" id="statBins">0</div></div>
+            <div class="glass-card p-3 text-center"><div class="text-xs text-gray-400">Cards Generated</div><div class="text-xl font-bold" id="statGen">0</div></div>
+            <div class="glass-card p-3 text-center"><div class="text-xs text-gray-400">Valid Cards</div><div class="text-xl font-bold text-green-400" id="statValid">0</div></div>
+            <div class="glass-card p-3 text-center"><div class="text-xs text-gray-400">Invalid Cards</div><div class="text-xl font-bold text-red-400" id="statInvalid">0</div></div>
+        </div>
+
+        <!-- Logs panel (hidden initially) -->
+        <div id="logPanel" class="glass-card p-4 hidden">
+            <div class="flex justify-between items-center mb-2"><span class="font-medium">Real-Time Activity Log</span><button id="clearLogsBtn" class="text-xs text-cyan-400">Clear logs</button></div>
+            <div id="logContainer" class="h-48 overflow-y-auto text-xs font-mono"></div>
+        </div>
+    </main>
+</div>
+
+<script>
+    // ---------- CORE LOGIC ----------
+    let binStats = 0, genStats = 0, validStats = 0, invalidStats = 0;
+    let logs = [];
+
+    function addLog(msg, type = "info") {
+        let prefix = type === "error" ? "❌" : type === "success" ? "✅" : "📌";
+        logs.unshift(`[${new Date().toLocaleTimeString()}] ${prefix} ${msg}`);
+        if(logs.length > 50) logs.pop();
+        renderLogs();
+    }
+
+    function renderLogs() {
+        const container = document.getElementById("logContainer");
+        if(container) container.innerHTML = logs.map(l => `<div class="log-line"><span class="text-cyan-300">●</span> ${l}</div>`).join('');
+    }
+
+    function updateStatsUI() {
+        document.getElementById("statBins").innerText = binStats;
+        document.getElementById("statGen").innerText = genStats;
+        document.getElementById("statValid").innerText = validStats;
+        document.getElementById("statInvalid").innerText = invalidStats;
+    }
+
+    // Luhn algorithm
+    function luhnCheck(card) {
+        let sum = 0, alt = false;
+        for(let i = card.length-1; i >=0; i--) {
+            let n = parseInt(card[i]);
+            if(alt) { n *= 2; if(n>9) n-=9; }
+            sum += n;
+            alt = !alt;
+        }
+        return sum % 10 === 0;
+    }
+
+    // BIN DB (smart + fallback)
+    function lookupBIN(bin) {
+        const db = {
+            "414720":{brand:"VISA",type:"CREDIT",level:"Platinum",issuer:"HDFC Bank",country:"INDIA",currency:"INR",phone:"1800-258-4332",website:"hdfcbank.com"},
+            "510372":{brand:"MASTERCARD",type:"DEBIT",level:"Standard",issuer:"State Bank of India",country:"INDIA",currency:"INR",phone:"1800-11-2211",website:"sbi.co.in"},
+            "453978":{brand:"VISA",type:"CREDIT",level:"Signature",issuer:"ICICI Bank",country:"INDIA",currency:"INR",phone:"1800-1080",website:"icicibank.com"},
+            "546580":{brand:"MASTERCARD",type:"CREDIT",level:"Gold",issuer:"Axis Bank",country:"INDIA",currency:"INR",phone:"1860-419-5555",website:"axisbank.com"},
+            "601100":{brand:"DISCOVER",type:"CREDIT",level:"Standard",issuer:"Discover Bank",country:"USA",currency:"USD",phone:"1-800-347-3083",website:"discover.com"},
+            "378282":{brand:"AMEX",type:"CHARGE",level:"Gold",issuer:"American Express",country:"USA",currency:"USD",phone:"1-800-528-4800",website:"amex.com"}
+        };
+        let info = db[bin];
+        if(info) return info;
+        let first = bin[0];
+        let brand = first==='4'?"VISA":first==='5'?"MASTERCARD":first==='3'?"AMEX":first==='6'?"DISCOVER":"UNKNOWN";
+        return {brand,type:"STANDARD",level:"N/A",issuer:"Global Issuer",country:"INTERNATIONAL",currency:"USD",phone:"N/A",website:"N/A"};
+    }
+
+    function generateCard(bin, length=16) {
+        let card = bin;
+        while(card.length < length-1) card += Math.floor(Math.random()*10);
+        let sum=0, alt=false;
+        for(let i=card.length-1; i>=0; i--) {
+            let n = parseInt(card[i]);
+            if(alt) { n*=2; if(n>9) n-=9; }
+            sum+=n;
+            alt=!alt;
+        }
+        let check = (10 - (sum%10))%10;
+        card += check;
+        return card;
+    }
+
+    function generateRandomCard() {
+        let bins = ["414720","510372","453978","546580","601100","378282"];
+        let bin = bins[Math.floor(Math.random()*bins.length)];
+        let cardNum = generateCard(bin);
+        let mm = String(Math.floor(Math.random()*12)+1).padStart(2,'0');
+        let yy = String(Math.floor(Math.random()*5)+25);
+        let cvv = String(Math.floor(Math.random()*900)+100);
+        return {card:cardNum, month:mm, year:yy, cvv:cvv, full:`${cardNum}|${mm}|${yy}|${cvv}`};
+    }
+
+    function validateFullCard(cardNum, mm, yy, cvv) {
+        let validLuhn = luhnCheck(cardNum);
+        let now = new Date();
+        let expYear = 2000 + parseInt(yy);
+        let expMonth = parseInt(mm);
+        let validDate = (expYear > now.getFullYear()) || (expYear === now.getFullYear() && expMonth >= now.getMonth()+1);
+        let validCVV = (cvv.length === 3 || cvv.length === 4);
+        return validLuhn && validDate && validCVV;
+    }
+
+    // UI RENDERING
+    function renderBinChecker() {
+        return `
+            <div class="font-medium tracking-wide text-lg mb-3">🔍 BIN Checker (6 digits)</div>
+            <div class="flex gap-3 flex-wrap"><input type="text" id="binInput" maxlength="8" placeholder="e.g. 414720, 510372" class="flex-1"><button id="checkBinBtn" class="btn-cyan">Check BIN</button><button id="randomBinBtn" class="btn-cyan">🎲 Random</button></div>
+            <div id="binResult" class="result-card text-sm"></div>
+            <div class="mt-4"><div class="text-xs text-gray-400">Popular BINs: 414720 (VISA/IN) | 510372 (MC/IN) | 601100 (Discover/US)</div></div>
+        `;
+    }
+
+    function renderCcGenerator() {
+        return `
+            <div class="font-medium tracking-wide text-lg mb-3">✨ CC Generator</div>
+            <div class="flex gap-3 flex-wrap"><input type="text" id="genBin" placeholder="BIN (optional, 6 digits)" class="flex-1"><select id="genCount"><option value="5">5 cards</option><option value="10" selected>10 cards</option><option value="25">25 cards</option><option value="50">50 cards</option></select><button id="generateCardsBtn" class="btn-cyan">Generate</button></div>
+            <div id="genResult" class="result-card overflow-auto max-h-72"></div>
+        `;
+    }
+
+    function renderCcValidator() {
+        return `
+            <div class="font-medium tracking-wide text-lg mb-3">🛡️ CC Validator (CC|MM|YY|CVV)</div>
+            <textarea id="cardsInput" rows="4" placeholder="4147201234567890|12|26|123&#10;5465809876543210|10|25|456" class="w-full"></textarea>
+            <button id="validateBtn" class="btn-cyan mt-2">Validate Cards</button>
+            <div id="valResult" class="result-card"></div>
+        `;
+    }
+
+    // Event handlers
+    function setupBinEvents() {
+        document.getElementById("checkBinBtn")?.addEventListener("click",()=>{
+            let bin = document.getElementById("binInput").value.trim().slice(0,6);
+            if(bin.length<6){ addLog("BIN must be 6 digits","error"); return; }
+            let info = lookupBIN(bin);
+            binStats++;
+            updateStatsUI();
+            addLog(`BIN ${bin} → ${info.brand} ${info.type} (${info.country})`,"success");
+            document.getElementById("binResult").innerHTML = `
+                <div class="grid grid-cols-2 gap-2 text-xs"><span>🏦 Brand:</span><span class="text-cyan-300">${info.brand}</span>
+                <span>💳 Type:</span><span>${info.type}</span><span>⭐ Level:</span><span>${info.level}</span>
+                <span>🏛️ Issuer:</span><span>${info.issuer}</span><span>🌍 Country:</span><span>${info.country} ${info.currency}</span>
+                <span>📞 Support:</span><span>${info.phone}</span><span>🌐 Web:</span><span class="truncate">${info.website}</span></div>`;
+        });
+        document.getElementById("randomBinBtn")?.addEventListener("click",()=>{
+            let bins = ["414720","510372","453978","546580","601100","378282"];
+            let r = bins[Math.floor(Math.random()*bins.length)];
+            document.getElementById("binInput").value = r;
+            document.getElementById("checkBinBtn").click();
+        });
+    }
+
+    function setupGenEvents() {
+        document.getElementById("generateCardsBtn")?.addEventListener("click",()=>{
+            let bin = document.getElementById("genBin").value.trim();
+            let count = parseInt(document.getElementById("genCount").value);
+            let cards = [];
+            for(let i=0;i<count;i++){
+                let card;
+                if(bin.length>=6) card = {full:generateCard(bin)+"|12|26|123",card:generateCard(bin)};
+                else card = generateRandomCard();
+                cards.push(card.full || `${card.card}|${card.month}|${card.year}|${card.cvv}`);
+            }
+            genStats+=count;
+            updateStatsUI();
+            addLog(`Generated ${count} cards`,"success");
+            document.getElementById("genResult").innerHTML = `<div class="font-mono text-xs">${cards.map(c=>`<div class="py-1 border-b border-gray-800">${c}</div>`).join('')}</div><button id="copyAllGen" class="text-cyan-300 text-xs mt-2">Copy all</button>`;
+            document.getElementById("copyAllGen")?.addEventListener("click",()=>{
+                navigator.clipboard.writeText(cards.join("\n"));
+                addLog("Copied generated cards","success");
+            });
+        });
+    }
+
+    function setupValEvents() {
+        document.getElementById("validateBtn")?.addEventListener("click",()=>{
+            let raw = document.getElementById("cardsInput").value;
+            let lines = raw.split(/\r?\n/).filter(l=>l.trim());
+            let valid=0,invalid=0;
+            let resultHtml = "";
+            for(let line of lines){
+                let parts = line.split(/[|,/ ]+/);
+                if(parts.length>=4){
+                    let cardNum = parts[0].replace(/\s/g,'');
+                    let mm = parts[1], yy=parts[2], cvv=parts[3];
+                    let isValid = validateFullCard(cardNum,mm,yy,cvv);
+                    if(isValid) valid++; else invalid++;
+                    let binCheck = lookupBIN(cardNum.slice(0,6));
+                    resultHtml += `<div class="log-line ${isValid?'text-green-300':'text-red-300'}">${isValid?'✅':'❌'} ${cardNum}|${mm}|${yy}|${cvv} → ${binCheck.brand} ${binCheck.country}</div>`;
+                } else resultHtml += `<div class="log-line text-yellow-300">⚠️ Invalid format: ${line}</div>`;
+            }
+            validStats+=valid; invalidStats+=invalid;
+            updateStatsUI();
+            addLog(`Validation done: ${valid} valid, ${invalid} invalid`,"success");
+            document.getElementById("valResult").innerHTML = `<div class="max-h-60 overflow-y-auto">${resultHtml}</div><div class="mt-2 text-sm">✅ Valid: ${valid} | ❌ Invalid: ${invalid}</div>`;
+        });
+    }
+
+    function switchTool(tool){
+        const panel = document.getElementById("toolPanel");
+        const logPanelDiv = document.getElementById("logPanel");
+        const activeLabel = document.getElementById("activeToolLabel");
+        if(tool==="bin"){ panel.innerHTML = renderBinChecker(); setupBinEvents(); activeLabel.innerText="BIN Checker"; logPanelDiv.classList.add("hidden"); }
+        if(tool==="gen"){ panel.innerHTML = renderCcGenerator(); setupGenEvents(); activeLabel.innerText="CC Generator"; logPanelDiv.classList.add("hidden"); }
+        if(tool==="val"){ panel.innerHTML = renderCcValidator(); setupValEvents(); activeLabel.innerText="CC Validator"; logPanelDiv.classList.add("hidden"); }
+        if(tool==="logs"){ panel.innerHTML = `<div class="text-center py-8 text-gray-400">📋 Logs shown below</div>`; logPanelDiv.classList.remove("hidden"); activeLabel.innerText="Logs"; }
+    }
+
+    document.getElementById("navBin").addEventListener("click",()=>switchTool("bin"));
+    document.getElementById("navGen").addEventListener("click",()=>switchTool("gen"));
+    document.getElementById("navVal").addEventListener("click",()=>switchTool("val"));
+    document.getElementById("navLogs").addEventListener("click",()=>switchTool("logs"));
+    document.getElementById("clearLogsBtn")?.addEventListener("click",()=>{ logs=[]; renderLogs(); addLog("Logs cleared","info"); });
+    // init
+    switchTool("bin");
+    updateStatsUI();
+    addLog("SKH Tools ready · BIN/CC/Validator Active","success");
+</script>
+</body>
+</html>
